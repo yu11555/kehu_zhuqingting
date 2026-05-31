@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹蜻蜓空气动力学交互课件</title>
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card-bg: #fffef9;
+    --text: #3a3226;
+    --text-secondary: #6b5e4a;
+    --accent: #e8843a;
+    --accent2: #4a90d9;
+    --border: #d4c8b0;
+    --wood-light: #e8d5b0;
+    --wood-mid: #c4a46e;
+    --wood-dark: #8b6914;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    text-align: center;
+    padding: 32px 20px 20px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ===== Action Buttons ===== */
+  .action-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px 20px 24px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 28px;
+    border: 2px solid var(--accent);
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    background: #fff;
+    color: var(--accent);
+  }
+  .btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover {
+    background: #c96e25;
+    border-color: #c96e25;
+  }
+  .btn.reset-btn {
+    border-color: #aaa;
+    color: #888;
+  }
+  .btn.reset-btn:hover {
+    background: #eee;
+    color: #555;
+    border-color: #999;
+  }
+
+  /* ===== Section ===== */
+  .section {
+    padding: 24px 20px;
+  }
+  .section-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 50px;
+    height: 3px;
+    background: var(--accent);
+    margin: 8px auto 0;
+    border-radius: 2px;
+  }
+  .section-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+
+  /* ===== Comparison Cards ===== */
+  .compare-row {
+    display: flex;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .card {
+    flex: 1;
+    min-width: 380px;
+    max-width: 520px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.control { border-top: 4px solid #7f8c8d; }
+  .card.experiment { border-top: 4px solid var(--accent); }
+
+  .card-tag {
+    display: inline-block;
+    padding: 3px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .card.control .card-tag { background: #ecf0f1; color: #5d6d7e; }
+  .card.experiment .card-tag { background: #fef0e4; color: var(--accent); }
+
+  .card h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  /* ===== SVG Canvas ===== */
+  .diagram {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 8px 0 12px;
+    overflow: hidden;
+  }
+  .diagram svg {
+    max-width: 100%;
+  }
+  #card-control-side .diagram {
+    margin-top: 38px;
+  }
+  #card-control-top .diagram-img {
+    transform: scale(0.9);
+  }
+  .diagram-img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+  .diagram-video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+    background: #000;
+    border: 3px solid #8b6914;
+    transform: scale(1.15) translateX(20px);
+    margin-top: -30px;
+  }
+
+  /* ===== Card Status Text ===== */
+  .card-status {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 4px;
+    padding: 6px 12px;
+    background: #fafaf5;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .card-labels {
+    display: flex;
+    justify-content: space-around;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-weight: 500;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  /* ===== Key callouts ===== */
+  .callout {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .callout .flat { color: #5d6d7e; }
+  .callout .slant { color: var(--accent); }
+
+  /* ===== Animations ===== */
+  .spinning {
+    animation: spin 0.6s ease-in-out;
+  }
+  @keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(720deg); }
+  }
+  @keyframes flyUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    50%  { transform: translateY(-60px) rotate(180deg); opacity: 0.8; }
+    100% { transform: translateY(-120px) rotate(360deg); opacity: 0; }
+  }
+  .fly-up {
+    animation: flyUp 1s ease-in forwards;
+  }
+
+  /* ===== Section Divider ===== */
+  .divider {
+    max-width: 1100px;
+    margin: 12px auto;
+    border: none;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* ===== Angle indicator ===== */
+  .angle-badge {
+    display: inline-block;
+    background: #fff3e0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 860px) {
+    .compare-row { flex-direction: column; align-items: center; }
+    .card { min-width: 0; max-width: 100%; }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== Header ==================== -->
+<div class="header">
+  <h1>竹蜻蜓空气动力学交互课件</h1>
+  <p class="subtitle">纯侧视图教学模型：直观对比"平直厚度与手工刨削高低坡面"的运动差异</p>
+</div>
+
+<!-- ==================== Action Buttons ==================== -->
+<div class="action-bar">
+  <button class="btn primary" id="btnRise">用力一搓（同步自转起飞）</button>
+  <button class="btn reset-btn" id="btnReset">还原重置</button>
+</div>
+
+<!-- ==================== Section 1: Side View ==================== -->
+<div class="section" id="section-side">
+  <h2 class="section-title">纯侧视图</h2>
+  <p class="section-subtitle">对比木片厚度与斜面坡度的差异</p>
+
+  <div class="compare-row">
+    <!-- 对照组：平整木片 -->
+    <div class="card control" id="card-control-side">
+      <span class="card-tag">对照组</span>
+      <h3>未打磨的平整木片（纯侧视图）</h3>
+      <div class="diagram">
+        <img src="assets/image.png" alt="未打磨的平整木片侧视图" class="diagram-img">
+      </div>
+      <div class="card-status">模型状态：两端厚度完全水平一致</div>
+      <div class="card-labels">
+        <span>左端完全齐平</span>
+        <span>右端完全齐平</span>
+      </div>
+    </div>
+
+    <!-- 实验组：斜面竹蜻蜓 -->
+    <div class="card experiment" id="card-experiment-side">
+      <span class="card-tag">实验组</span>
+      <h3>手工刨削出斜面的竹蜻蜓（纯侧视图）</h3>
+      <div class="diagram">
+        <video id="video-experiment-side" src="assets/4-1.mp4" muted playsinline class="diagram-video"></video>
+      </div>
+      <div class="card-status">模型状态：圆孔两侧被刀工斜着削出了一高一低的斜坡</div>
+      <div class="callout">
+        <span class="flat">后端削薄 <span class="angle-badge">低</span></span>
+        <span class="slant">前高后低</span>
+        <span class="slant">前低后高</span>
+        <span class="flat">前端削薄 <span class="angle-badge">低</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== Section 2: Top View ==================== -->
+<div class="section" id="section-top">
+  <h2 class="section-title">俯视图</h2>
+  <p class="section-subtitle">从正上方观察 — 平面木片与带折角的桨叶</p>
+
+  <div class="compare-row">
+    <!-- 对照组：水平木片俯视图 -->
+    <div class="card control" id="card-control-top">
+      <span class="card-tag">对照组</span>
+      <h3>完全水平的木片（俯视图）</h3>
+      <div class="diagram">
+        <img src="assets/1-2.png" alt="完全水平的木片俯视图" class="diagram-img">
+      </div>
+      <div class="card-status">从正上方看：表面没有任何高低倾斜坡度</div>
+    </div>
+
+    <!-- 实验组：带折角竹蜻蜓俯视图 -->
+    <div class="card experiment" id="card-experiment-top">
+      <span class="card-tag">实验组</span>
+      <h3>带整体折角的竹蜻蜓（俯视图）</h3>
+      <div class="diagram">
+        <img src="assets/1.png" alt="带整体折角的竹蜻蜓俯视图" class="diagram-img">
+      </div>
+      <div class="card-status">从正上方看：桨叶在中心处被打磨出明显的倾斜折角</div>
+      <div class="callout">
+        <span class="slant">磨出</span>
+        <span class="angle-badge">斜坡面</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let isAnimating = false;
+  let clipTimer = null;
+
+  const btnRise = document.getElementById('btnRise');
+  const btnReset = document.getElementById('btnReset');
+  const videoExpSide = document.getElementById('video-experiment-side');
+
+  const expSideCard = document.getElementById('card-experiment-side');
+  const expTopCard = document.getElementById('card-experiment-top');
+  const ctrlSideCard = document.getElementById('card-control-side');
+  const ctrlTopCard = document.getElementById('card-control-top');
+
+  function resetCards() {
+    [ctrlSideCard, ctrlTopCard].forEach(c => {
+      c.style.transition = 'transform 0.5s ease-in, opacity 0.5s';
+      c.style.transform = '';
+      c.style.opacity = '';
+    });
+    [expSideCard, expTopCard].forEach(c => {
+      c.style.transition = 'transform 0.5s ease-in, opacity 0.5s';
+      c.style.transform = '';
+      c.style.opacity = '';
+    });
+  }
+
+  function stopVideo() {
+    clearTimeout(clipTimer);
+    clipTimer = null;
+    if (videoExpSide) {
+      videoExpSide.pause();
+      videoExpSide.currentTime = 0;
+    }
+    resetCards();
+    isAnimating = false;
+  }
+
+  function onVideoEnd() {
+    clearTimeout(clipTimer);
+    clipTimer = null;
+    resetCards();
+    if (videoExpSide) {
+      videoExpSide.pause();
+      videoExpSide.currentTime = 0;
+    }
+    isAnimating = false;
+  }
+
+  function handleRise() {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    if (videoExpSide) {
+      videoExpSide.currentTime = 0;
+      videoExpSide.play().catch(() => {});
+      // Clip to 5 seconds
+      clipTimer = setTimeout(() => stopVideo(), 7000);
+    }
+
+    // Control group: barely moves
+    ctrlSideCard.style.transition = 'transform 0.3s ease-in-out, opacity 0.3s';
+    ctrlSideCard.style.transform = 'translateY(-8px)';
+    ctrlSideCard.style.opacity = '0.8';
+    ctrlTopCard.style.transition = 'transform 0.3s ease-in-out, opacity 0.3s';
+    ctrlTopCard.style.transform = 'translateY(-8px)';
+    ctrlTopCard.style.opacity = '0.8';
+
+    // Experimental group: flies up (side view stays opaque for video)
+    expSideCard.style.transition = 'transform 0.6s ease-out';
+    expSideCard.style.transform = 'translateY(-60px)';
+    expTopCard.style.transition = 'transform 0.6s ease-out, opacity 0.6s';
+    expTopCard.style.transform = 'translateY(-60px)';
+    expTopCard.style.opacity = '0.3';
+  }
+
+  function handleReset() {
+    clearTimeout(clipTimer);
+    clipTimer = null;
+    if (videoExpSide) {
+      videoExpSide.pause();
+      videoExpSide.currentTime = 0;
+    }
+    resetCards();
+    isAnimating = false;
+  }
+
+  if (videoExpSide) {
+    videoExpSide.addEventListener('ended', onVideoEnd);
+  }
+
+  btnRise.addEventListener('click', handleRise);
+  btnReset.addEventListener('click', handleReset);
+</script>
+
+</body>
+</html>
